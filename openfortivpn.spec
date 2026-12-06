@@ -1,20 +1,22 @@
 Summary:	Client for PPP+SSL VPN tunnel services
 Summary(pl.UTF-8):	Klient usług tunelowych VPN PPP+SSL
 Name:		openfortivpn
-Version:	1.10.0
-Release:	2
+Version:	1.24.2
+Release:	1
 License:	GPL v3+ with OpenSSL exception
 Group:		Networking
-#Source0Download: https://github.com/adrienverge/openfortivpn/releases
+#Source0Download: https://github.com/adrienverge/openfortivpn/tags
 Source0:	https://github.com/adrienverge/openfortivpn/archive/v%{version}/%{name}-%{version}.tar.gz
-# Source0-md5:	bfbbb82e31acb26cafa6b5aefc453eba
+# Source0-md5:	75c18da24a1b9f6a272e21f92aab996f
 URL:		https://github.com/adrienverge/openfortivpn
 BuildRequires:	autoconf >= 2.69
 BuildRequires:	automake
-BuildRequires:	openssl-devel >= 0.9.8
+BuildRequires:	openssl-devel >= 1.0.2
 BuildRequires:	pkgconfig
 BuildRequires:	systemd-devel >= 1:209
-Requires:	ppp
+Requires:	openssl%{?_isa} >= 1.0.2
+Requires:	ppp >= 2.5.0
+Suggests:	resolvconf
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -40,7 +42,8 @@ Jest zgodny z VPN-ami Fortinet.
 %configure \
 	--enable-proc \
 	--disable-silent-rules \
-	--with-pppd=/usr/sbin/pppd
+	--with-pppd=/usr/sbin/pppd \
+	--with-resolvconf=/usr/sbin/resolvconf
 %{__make}
 
 %install
@@ -60,4 +63,5 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{_bindir}/openfortivpn
 %dir %{_sysconfdir}/openfortivpn
 %attr(600,root,root) %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/openfortivpn/config
+%{systemdunitdir}/openfortivpn@.service
 %{_mandir}/man1/openfortivpn.1*
